@@ -228,3 +228,4 @@ orderRouter.post("/payment/:id/cancel", orderController.cancelPayment);
 orderRouter.get("/payment/:id/status", orderController.getPaymentStatus);
 orderRouter.get("/payment/pending", orderController.getPendingPayment);
 orderRouter.get("/cron/expire-pending-payments", orderController.reconcileExpiredPendingPayments);
+orderRouter.get('/cron/delete-old-archived-orders', orderController.deleteArchivedOrdersOlderThan24Hours)

@@ -304,6 +304,11 @@ export default class OrderBusiness{
     }
 
 
+    public deleteArchivedOrdersOlderThan24Hours = async():Promise<number>=>{
+        return await this.orderData.deleteArchivedOrdersOlderThan24hours()
+    }
+
+
     public getArchivedOrders = async(providerId:string):Promise<OrderModel[]>=>{
         return this.orderData.findArchiveOrdersByProvider(providerId)
     }
@@ -473,11 +478,22 @@ export default class OrderBusiness{
                 throw new AppError(502, 'O serviço de pagamento retornou uma resposta incompleta')
             }
 
+            const gatewayPaymentType = String(response.data.payment_type_id || '').toLowerCase()
+            const payemntCategory =
+                paymentMethodId.toLowerCase() === 'pix'
+                    ? 'PIX'
+                    : gatewayPaymentType === 'credit_card'
+                    ? 'CREDIT'
+                    : gatewayPaymentType === 'debit_card'
+                    ? 'DEBIT'
+                    : undefined
+
             await this.paymentData.saveGatewayResult(
                 internalPaymentId,
                 String(response.data.id),
                 String(response.data.status),
-                response.data.date_approved
+                response.data.date_approved,
+                payemntCategory
             )
 
             if(String(response.data.status).toLowerCase() === 'rejected'){

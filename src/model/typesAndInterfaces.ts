@@ -50,6 +50,7 @@ export interface OrderModel{
     provider:string
     productid:string
     payment_status?: string | null
+    payment_category?: 'PIX' | 'CREDIT' | 'DEBIT' | null
     payment_approved_at?: Date | string | null
     archived_at?: Date | string | null
 }

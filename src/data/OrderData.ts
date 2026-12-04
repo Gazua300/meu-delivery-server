@@ -194,12 +194,28 @@ export default class OrderData extends ConnectToDatabase{
                 )
                 .select('orders.*')
                 .select('payments.status as payment_status')
+                .select('payments.payment_category as payment_category')
                 .where('orders.provider', providerId)
                 .whereNotNull('orders.archived_at')
                 .orderBy('orders.archived_at', 'desc')
         }catch(e:unknown){
             const message = e instanceof Error ? e.message : String(e)
             throw new Error(`Erro ao buscar pedidos arquivados: ${message}`)
+        }
+    }
+
+
+    public deleteArchivedOrdersOlderThan24hours = async():Promise<number>=>{
+        try{
+            const deletedRows = await ConnectToDatabase.con(this.ORDER_TABLE)
+                .whereNotNull('archived_at')
+                .whereRaw("archived_at <= timezone('UTC', NOW()) - INTERVAL '24 hours'")
+                .delete()
+                .returning('id')
+            return deletedRows.length
+        }catch(error:unknown){
+            const message = error instanceof Error ? error.message : String(error)
+            throw new Error(`Erro ao remover pedidos arquivados antigos: ${message}`)
         }
     }
 

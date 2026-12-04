@@ -187,6 +187,7 @@ export default class DatabaseManager extends ConnectToDatabase{
                         table.timestamp('expires_at').notNullable()
                         table.index(['client_id', 'status'])
                         table.index(['status', 'expires_at'])
+                        table.string('payment_category', 10).nullable()
                     })
                 }else{
                     const hasApprovedAt = await this.con.schema.hasColumn(
@@ -197,6 +198,17 @@ export default class DatabaseManager extends ConnectToDatabase{
                     if(!hasApprovedAt){
                         await this.con.schema.alterTable(this.PAYMENTS_TABLE, (table)=>{
                             table.timestamp('approved_at').nullable()
+                        })
+                    }
+                    
+                    const hasPaymentCategory = await this.con.schema.hasColumn(
+                        this.PAYMENTS_TABLE,
+                        'payment_category'
+                    )
+
+                    if(!hasPaymentCategory){
+                        await this.con.schema.alterTable(this.PAYMENTS_TABLE, (table)=>{
+                            table.string('payment_category', 10).nullable()
                         })
                     }
                 }

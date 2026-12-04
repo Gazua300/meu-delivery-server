@@ -290,4 +290,42 @@ export default class OrderController {
             this.handleError(res, error)
         }
     }
+
+    public deleteArchivedOrdersOlderThan24Hours = async(
+        req:Request,
+        res:Response
+    ):Promise<void>=>{
+        try{
+            const cronSecret = process.env.CRON_SECRET?.trim()
+
+            if(!cronSecret){
+                throw new AppError(
+                    503,
+                    'A rotina agendada de limpeza de pedidos não está configurada'
+                )
+            }
+
+            const providedAutorization = Buffer.from(
+                req.header('authorization') || ''
+            )
+            const expectedAuthorization = Buffer.from(`Bearer ${cronSecret}`)
+
+            if(
+                providedAutorization.length !== expectedAuthorization.length ||
+                !timingSafeEqual(providedAutorization, expectedAuthorization)
+            ){
+                throw new AppError(401, 'Não autorizado')
+            }
+
+            const deletedCount =
+                await this.orderBusiness.deleteArchivedOrdersOlderThan24Hours()
+
+            res.status(200).json({
+                message: 'Limpeza de pedidos arquivados concluída',
+                deletedCount
+            })
+        }catch(error){
+            this.handleError(res, error)
+        }
+    }
 }

@@ -156,7 +156,8 @@ export default class PaymentData extends ConnectToDatabase {
         internalPaymentId: string,
         mercadoPagoId: string,
         gatewayStatus: string,
-        gatewayApprovedAt?: string | Date | null
+        gatewayApprovedAt?: string | Date | null,
+        paymentCategory?: 'PIX' | 'CREDIT' | 'DEBIT'
     ): Promise<void> => {
         if(!internalPaymentId || !mercadoPagoId || !gatewayStatus){
             throw new AppError(400, 'Os dados do resultado do pagamento são obrigatórios')
@@ -199,7 +200,8 @@ export default class PaymentData extends ConnectToDatabase {
             .update({
                 mercado_pago_id: mercadoPagoId,
                 status,
-                ...(approvedAt ? { approved_at: approvedAt } : {})
+                ...(approvedAt ? { approved_at: approvedAt } : {}),
+                ...(paymentCategory ? { payment_category: paymentCategory } : {})
             })
             .returning('id')
 
