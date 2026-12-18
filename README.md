@@ -27,7 +27,7 @@ Os aplicativos web enviam suas solicitações a esta API. O servidor valida a au
 - Node.js, Express 5, and TypeScript
 - Knex.js with PostgreSQL (`pg`)
 - JWT and bcryptjs for authentication and password hashing
-- Multer for uploads, with Cloudinary as an optional image storage provider
+- Multer for local image uploads
 - Nodemailer for password recovery emails
 - Swagger UI and `swagger-jsdoc` for API documentation
 
@@ -56,10 +56,9 @@ JWT_KEY=your_local_secret_key
 ACCESS_TOKEN=your_mercado_pago_access_token
 CRON_SECRET=your_private_cron_secret
 ALLOWED_ORIGINS=http://localhost:5173,http://localhost:5174
-UPLOAD_DRIVER=local
 ```
 
-`ALLOWED_ORIGINS` aceita uma lista de origens separadas por vírgula. `UPLOAD_DRIVER` deve ser definido como `local` ou `cloudinary`. Para utilizar o Cloudinary, configure também `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` e `CLOUDINARY_API_SECRET`.
+`ALLOWED_ORIGINS` aceita uma lista de origens separadas por vírgula. As rotas atuais de upload usam armazenamento local via Multer; `UPLOAD_DRIVER` e as variáveis do Cloudinary não configuram esse fluxo.
 
 O serviço de recuperação de senha utiliza `ETHEREAL_USER` e `ETHEREAL_PASSWORD`, juntamente com `CUSTOMER_CLIENT_URL` e `PROVIDER_CLIENT_URL`, para montar os links enviados aos aplicativos.
 

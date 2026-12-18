@@ -30,6 +30,7 @@ export interface CreateOrderDTO{
 
 export interface PaymentDTO {
     paymentMethodId: string
+    providerId: string
     token?: string
     issuerId?: string
     payerEmail?: string
@@ -371,8 +372,13 @@ export default class OrderBusiness{
         paymentDTO:PaymentDTO,
         user:UserModel
     ):Promise<any>=>{
+        const providerId = paymentDTO.providerId?.trim()
         let internalPaymentId:string | undefined
         let localPaymentCreated = false
+
+        if(!providerId){
+            throw new AppError(400, 'O estabelecimento do pagamento é obrigatório')
+        }
 
         try{
             const paymentMethodId = paymentDTO.paymentMethodId?.trim()
@@ -431,7 +437,8 @@ export default class OrderBusiness{
             const { amount } = await this.paymentData.createPendingPayment(
                 user.id,
                 internalPaymentId,
-                paymentMethodId
+                paymentMethodId,
+                providerId
             )
             localPaymentCreated = true
 

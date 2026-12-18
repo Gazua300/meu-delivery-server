@@ -60,7 +60,8 @@ export default class PaymentData extends ConnectToDatabase {
     public createPendingPayment = async(
         clientId: string,
         paymentId: string,
-        method: string
+        method: string,
+        providerId: string
     ): Promise<{ amount: number, orderIds: string[] }> => {
         const createdAt = new Date()
         const expiresAt = new Date(createdAt.getTime() + 30 * 60 * 1000)
@@ -72,7 +73,8 @@ export default class PaymentData extends ConnectToDatabase {
                 .select('id', 'total')
                 .where({
                     client: clientId,
-                    state: 'REQUESTED'
+                    state: 'REQUESTED',
+                    provider: providerId
                 })
                 .whereNotExists(function(){
                     this.select(1)

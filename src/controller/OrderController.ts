@@ -28,7 +28,7 @@ export default class OrderController {
 
             await this.orderBusiness.createOrder(user, orderDTO);
 
-            res.status(201).send(`'${orderDTO.product}' adicionado com sucesso à sua lista de pedidos.`)
+            res.status(201).send(`'${orderDTO.product}' adicionado com sucesso à sua lista de pedidos. Deseja verificar no seu carrinho?`)
         } catch (error: any) {
             this.handleError(res, error)            
         }
