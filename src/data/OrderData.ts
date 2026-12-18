@@ -230,8 +230,9 @@ export default class OrderData extends ConnectToDatabase{
             const startOfLastMonth = new Date(year, month - 1, 1)
             const endOfCurrentMonth = new Date(year, month + 1, 0, 23, 59, 59)
             
+            const db = ConnectToDatabase.con
             
-            return await ConnectToDatabase.con(this.ORDER_TABLE)
+            return await db(this.ORDER_TABLE)
                 .join(this.USER_TABLE, `${this.USER_TABLE}.id`, `${this.ORDER_TABLE}.client`)
                 .where(`${this.ORDER_TABLE}.provider`, providerId)
                 .whereBetween(`${this.ORDER_TABLE}.moment`, [startOfLastMonth, endOfCurrentMonth])
@@ -241,8 +242,21 @@ export default class OrderData extends ConnectToDatabase{
                     `${this.ORDER_TABLE}.product`,
                     `${this.ORDER_TABLE}.total`,
                     `${this.ORDER_TABLE}.state`
-                ).distinct()
-
+                )
+                .select(
+                    db.raw(
+                        `(
+                            SELECT payments.status
+                            FROM ?? AS payment_orders
+                            JOIN ?? AS payments
+                                ON payments.id = payment_orders.payment_id
+                            WHERE payment_orders.order_id = ??.id
+                            ORDER BY payments.created_at DESC
+                            LIMIT 1
+                        ) AS payment_status`,
+                        [this.PAYMENT_ORDERS_TABLE, this.PAYMENTS_TABLE, this.ORDER_TABLE]
+                    )
+                )
         }catch(e:any){
             throw new Error(`Erro ao buscar todos os pedidos: ${e.message || e}`)
         }
