@@ -277,12 +277,34 @@ export default class OrderData extends ConnectToDatabase{
                 monthCounts[key] = (monthCounts[key] || 0) + 1
             }
 
-            const result:OrdersByMonthModel[] = Object.keys(monthCounts).map((key)=>({
-                month: key,
-                orders: monthCounts[key]
-            }))
+            const sortedKeys = Object.keys(monthCounts).sort()
 
-            result.sort((a, b) => a.month.localeCompare(b.month))
+            if(sortedKeys.length === 0) return []
+
+            const [firstYear, firstMonth] = sortedKeys[0].split('-').map(Number)
+            const [lastYear, lastMonth] = sortedKeys[sortedKeys.length - 1].split('-').map(Number)
+
+            const result:OrdersByMonthModel[] = []
+
+            let year = firstYear
+            let month = firstMonth
+
+            while(year < lastYear || (year === lastYear && month <= lastMonth)){
+
+                const key = `${year}-${String(month).padStart(2, '0')}`
+
+                result.push({
+                    month: key,
+                    orders: monthCounts[key] || 0
+                })
+
+                month += 1
+                if(month > 12){
+                    month = 1
+                    year += 1
+                }
+
+            }
 
             return result
         }catch(e:any){
