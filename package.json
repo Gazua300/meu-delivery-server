@@ -5,7 +5,8 @@
   "scripts": {
     "start": "tsc && node dist/index.js",
     "dev": "nodemon --transpile-only src/index.ts",
-    "migrations": "tsc && node dist/data/DatabaseManager.js"
+    "migrations": "tsc && node dist/data/DatabaseManager.js",
+    "seed:demo": "tsc && node dist/scripts/seedDemo.js"
   },
   "keywords": [],
   "author": "",
