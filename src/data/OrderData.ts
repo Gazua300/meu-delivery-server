@@ -282,7 +282,7 @@ export default class OrderData extends ConnectToDatabase{
                 orders: monthCounts[key]
             }))
 
-            result.sort((a, b) => b.month.localeCompare(a.month))
+            result.sort((a, b) => a.month.localeCompare(b.month))
 
             return result
         }catch(e:any){
